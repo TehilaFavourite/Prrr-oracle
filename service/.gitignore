@@ -1,0 +1,19 @@
+# Go build artifacts
+/bin/
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Environment — never commit real keys
+.env
+
+# Per-service config (may contain private keys)
+services/*/config.yaml
+
+# Generated ABI bindings (produced by make abigen)
+internal/chain/bindings.go
+
+# OS / editor
+.DS_Store

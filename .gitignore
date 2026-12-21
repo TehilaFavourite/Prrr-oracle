@@ -1,3 +1,10 @@
+# Environment — never commit real keys
 .env
-out/
-cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local tool settings
+.claude/

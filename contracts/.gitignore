@@ -1,0 +1,13 @@
+# Foundry build artifacts
+/out/
+/cache/
+
+# Dependencies (managed by forge install)
+/lib/
+
+# Environment — never commit real keys
+.env
+
+# Coverage reports
+/lcov.info
+/coverage/

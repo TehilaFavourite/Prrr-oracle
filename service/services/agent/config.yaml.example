@@ -1,0 +1,9 @@
+rpc_url: "wss://sepolia.infura.io/ws/v3/YOUR_KEY"
+contract_address: "0xYourPrrrContractAddress"
+db_path: "/data/prrr-agent.db"
+chain_id: 11155111  # Sepolia
+private_key: "YOUR_PRIVATE_KEY_HEX_NO_0x"
+# report_strategy: "random" (default) or "fixed"
+report_strategy: "random"
+# report_data: used only when report_strategy=fixed
+report_data: ""

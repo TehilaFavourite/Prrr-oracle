@@ -1,0 +1,5 @@
+rpc_url: "wss://sepolia.infura.io/ws/v3/YOUR_KEY"
+contract_address: "0xYourPrrrContractAddress"
+db_path: "/data/prrr-explorer.db"
+chain_id: 11155111  # Sepolia
+port: 8080

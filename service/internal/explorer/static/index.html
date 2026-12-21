@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prrr Protocol Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#040810;--sf:#07101E;--sf2:#0B1628;--sf3:#101E36;--b:#172340;--b2:#1F2F52;--gold:#F0B429;--gold-d:#9A7010;--gold-g:rgba(240,180,41,0.10);--blue:#3D8EFF;--blue-d:#1A55C0;--blue-g:rgba(61,142,255,0.10);--red:#FF4466;--red-d:#BB2244;--red-g:rgba(255,68,102,0.10);--green:#22DD88;--green-d:#0F8850;--green-g:rgba(34,221,136,0.10);--purple:#A06BFF;--purple-g:rgba(160,107,255,0.10);--txt:#C8D4E8;--txt2:#6080A8;--txt3:#304060;--mono:'Azeret Mono',monospace;--sans:'Outfit',sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;line-height:1.6;overflow-x:hidden;}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(240,180,41,.015) 1px,transparent 1px),linear-gradient(90deg,rgba(240,180,41,.015) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:999;}
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh;}
+.sidebar{background:var(--sf);border-right:1px solid var(--b);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.logo{padding:24px 20px 18px;border-bottom:1px solid var(--b);}
+.logo-mark{font-family:var(--mono);font-size:20px;font-weight:600;color:var(--gold);letter-spacing:-.5px;}
+.logo-sub{font-size:10px;color:var(--txt3);font-family:var(--mono);letter-spacing:3px;text-transform:uppercase;margin-top:3px;}
+.logo-ver{display:inline-block;margin-top:6px;font-family:var(--mono);font-size:9px;color:var(--gold-d);border:1px solid var(--gold-d);padding:1px 6px;border-radius:2px;letter-spacing:1px;}
+.nav{padding:10px 0;flex:1;}
+.nav-sec{padding:10px 20px 4px;font-size:9px;font-family:var(--mono);color:var(--txt3);letter-spacing:2.5px;text-transform:uppercase;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 20px;cursor:pointer;transition:all .12s;color:var(--txt2);font-size:12px;font-family:var(--mono);border-left:2px solid transparent;user-select:none;text-decoration:none;}
+.nav-item:hover{color:var(--txt);background:var(--sf2);}
+.nav-item.active{color:var(--gold);background:var(--gold-g);border-left-color:var(--gold);}
+.nav-pip{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;flex-shrink:0;}
+.nav-item.active .nav-pip{opacity:1;background:var(--gold);box-shadow:0 0 5px var(--gold);}
+.sidebar-foot{padding:14px 20px;border-top:1px solid var(--b);}
+.chain-row{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--txt3);}
+.chain-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.main{overflow-y:auto;}
+.topbar{background:var(--sf);border-bottom:1px solid var(--b);padding:0 28px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-title{font-size:14px;font-weight:500;color:var(--txt);font-family:var(--mono);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.search-wrap{position:relative;}
+.search-wrap::before{content:'⌕';position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--txt3);font-size:14px;pointer-events:none;z-index:1;}
+.search-box{background:var(--sf2);border:1px solid var(--b);border-radius:5px;padding:5px 12px 5px 30px;color:var(--txt);font-family:var(--mono);font-size:11px;width:240px;outline:none;transition:border-color .12s;}
+.search-box:focus{border-color:var(--gold);}
+.badge{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:3px;border:1px solid;letter-spacing:1px;text-transform:uppercase;}
+.bg{color:var(--gold);border-color:var(--gold-d);background:var(--gold-g);}
+.bb{color:var(--blue);border-color:var(--blue-d);background:var(--blue-g);}
+.br{color:var(--red);border-color:var(--red-d);background:var(--red-g);}
+.bgn{color:var(--green);border-color:var(--green-d);background:var(--green-g);}
+.bp{color:var(--purple);border-color:#6030CC;background:var(--purple-g);}
+.phase{font-family:var(--mono);font-size:9px;padding:2px 8px;border-radius:20px;border:1px solid;white-space:nowrap;letter-spacing:.5px;}
+.ph-commit{color:var(--blue);border-color:var(--blue-d);background:var(--blue-g);}
+.ph-sk{color:var(--purple);border-color:#6030CC;background:var(--purple-g);}
+.ph-block{color:var(--gold);border-color:var(--gold-d);background:var(--gold-g);}
+.ph-challenge{color:var(--red);border-color:var(--red-d);background:var(--red-g);}
+.ph-closed{color:var(--green);border-color:var(--green-d);background:var(--green-g);}
+.rmax{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--gold);background:var(--gold-g);border:1px solid var(--gold-d);border-radius:3px;padding:2px 8px;}
+.rmin{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;color:var(--txt2);background:var(--sf2);border:1px solid var(--b2);border-radius:3px;padding:2px 8px;}
+.rmax::before{content:'■';font-size:8px;}
+.rmin::before{content:'□';font-size:8px;}
+.view{display:none;padding:26px;animation:fi .18s ease;}
+.view.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--sf);border:1px solid var(--b);border-radius:8px;padding:18px;transition:border-color .2s;}
+.stat-card:hover{border-color:var(--b2);}
+.stat-lbl{font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;}
+.stat-val{font-family:var(--mono);font-size:24px;font-weight:600;color:var(--txt);line-height:1;}
+.stat-sub{font-size:11px;color:var(--txt3);margin-top:5px;font-family:var(--mono);}
+.sg .stat-val{color:var(--gold);}.sb .stat-val{color:var(--blue);}.sr .stat-val{color:var(--red);}.sgn .stat-val{color:var(--green);}
+.panel{background:var(--sf);border:1px solid var(--b);border-radius:8px;margin-bottom:18px;overflow:hidden;}
+.panel-hd{padding:14px 18px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;}
+.panel-title{font-size:12px;font-weight:500;color:var(--txt);display:flex;align-items:center;gap:7px;font-family:var(--mono);}
+.ptdot{width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 5px var(--gold);}
+.panel-act{font-family:var(--mono);font-size:10px;color:var(--gold);cursor:pointer;padding:3px 9px;border:1px solid var(--gold-d);border-radius:3px;background:var(--gold-g);transition:all .12s;user-select:none;}
+.panel-act:hover{background:rgba(240,180,41,.18);}
+.tw{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;}
+th{padding:8px 14px;text-align:left;color:var(--txt3);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--b);font-weight:400;white-space:nowrap;}
+td{padding:11px 14px;border-bottom:1px solid rgba(23,35,64,.5);color:var(--txt2);white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--sf2);color:var(--txt);cursor:pointer;}
+.addr{color:var(--blue);font-family:var(--mono);font-size:10px;}
+.reth{color:var(--gold);font-family:var(--mono);font-size:11px;}
+.r0{color:var(--txt3);}
+.rred{color:var(--red);font-family:var(--mono);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+.case-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:16px 18px;}
+.case-box{border:1px solid var(--b);border-radius:6px;padding:10px 8px;text-align:center;transition:border-color .15s;}
+.case-box.active-case{border-color:var(--gold);background:var(--gold-g);}
+.case-box.punish-case{border-color:var(--b);background:var(--sf2);}
+.case-num{font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.case-desc{font-family:var(--mono);font-size:9px;color:var(--txt2);line-height:1.4;}
+.case-box.active-case .case-num{color:var(--gold);}
+.case-box.active-case .case-desc{color:var(--txt);}
+.case-earn{font-family:var(--mono);font-size:8px;margin-top:6px;padding-top:5px;border-top:1px solid var(--b);}
+.case-earn span{display:block;color:var(--txt3);}
+.active-case .case-earn span{color:var(--txt2);}
+.vform{padding:20px;}
+.form-lbl{font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.form-row{margin-bottom:14px;}
+.finput{width:100%;background:var(--sf2);border:1px solid var(--b);border-radius:5px;padding:8px 12px;color:var(--txt);font-family:var(--mono);font-size:11px;outline:none;transition:border-color .12s;}
+.finput:focus{border-color:var(--gold);}
+.finput::placeholder{color:var(--txt3);}
+.btn{padding:8px 18px;border-radius:5px;border:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.5px;transition:all .12s;}
+.btn-gold{background:var(--gold);color:#000;}
+.btn-gold:hover{background:#FFD060;}
+.btn-ghost{background:transparent;border:1px solid var(--b2);color:var(--txt2);}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.vresult{margin-top:16px;padding:14px;border-radius:6px;font-family:var(--mono);font-size:11px;}
+.vvalid{background:var(--green-g);border:1px solid var(--green-d);color:var(--green);}
+.vinvalid{background:var(--red-g);border:1px solid var(--red-d);color:var(--red);}
+.vstep{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:4px;margin-bottom:4px;font-family:var(--mono);font-size:10px;background:var(--sf2);}
+.vstep-ok{color:var(--green);}
+.vstep-label{color:var(--txt3);min-width:120px;}
+.param-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:18px;}
+.param-card{background:var(--sf2);border:1px solid var(--b);border-radius:6px;padding:14px;}
+.param-name{font-family:var(--mono);font-size:10px;color:var(--txt3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px;}
+.param-val{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--gold);margin-bottom:4px;}
+.param-why{font-family:var(--mono);font-size:10px;color:var(--txt2);line-height:1.5;}
+.param-proof{font-family:var(--mono);font-size:9px;color:var(--txt3);margin-top:6px;padding-top:6px;border-top:1px solid var(--b);}
+.rc-out{padding:20px;display:flex;flex-direction:column;gap:18px;}
+.rc-row{display:flex;flex-direction:column;gap:4px;}
+.rc-lbl{font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:2px;text-transform:uppercase;}
+.rc-val{font-family:var(--mono);font-size:26px;font-weight:600;}
+.rc-gold{color:var(--gold);}.rc-blue{color:var(--blue);}
+.rc-sub{font-family:var(--mono);font-size:10px;color:var(--txt3);}
+.rc-warn{font-family:var(--mono);font-size:10px;color:var(--red);margin-top:2px;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:4px;}
+.ic{font-family:var(--mono);font-size:10px;background:var(--sf2);border:1px solid var(--b);border-radius:3px;padding:1px 5px;color:var(--blue);}
+.rew-bw{display:flex;align-items:center;gap:6px;}
+.rew-bar{height:3px;border-radius:2px;background:var(--b);width:60px;overflow:hidden;}
+.rew-bf{height:100%;border-radius:2px;}
+.rb-g{background:var(--gold);}
+.rb-b{background:var(--blue);}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:6px;border:none;background:none;margin-right:6px;}
+.hamburger span{display:block;width:18px;height:2px;background:var(--txt2);border-radius:2px;transition:all .2s;}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(4,8,16,.7);z-index:199;backdrop-filter:blur(2px);}
+body.nav-open .sidebar-overlay{display:block;}
+body.nav-open .sidebar{transform:translateX(0);}
+@media(max-width:1024px){
+  .shell{grid-template-columns:1fr;}
+  .sidebar{position:fixed;top:0;left:0;height:100vh;z-index:200;transform:translateX(-100%);transition:transform .22s ease;}
+  .hamburger{display:flex;}
+  .search-wrap{display:none;}
+  .topbar{padding:0 16px;}
+}
+@media(max-width:1024px) and (min-width:601px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .case-grid{grid-template-columns:repeat(3,1fr);}
+  .param-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .g2,.g3{grid-template-columns:1fr;}
+  .case-grid{grid-template-columns:repeat(2,1fr);}
+  .param-grid{grid-template-columns:1fr;}
+  .view{padding:14px;}
+  td,th{padding:7px 8px;font-size:10px;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Prrr//</div>
+    <div class="logo-sub">Protocol Explorer</div>
+    <div class="logo-ver">EASA · v1</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Overview</div>
+    <a class="nav-item active" href="/dashboard" onclick="navigate(event,'dashboard')"><span class="nav-pip"></span>Dashboard</a>
+    <a class="nav-item" href="/epochs" onclick="navigate(event,'epochs')"><span class="nav-pip"></span>Epochs</a>
+    <div class="nav-sec">Data</div>
+    <a class="nav-item" href="/reports" onclick="navigate(event,'reports')"><span class="nav-pip"></span>Reports</a>
+    <a class="nav-item" href="/agents" onclick="navigate(event,'agents')"><span class="nav-pip"></span>Agents</a>
+    <a class="nav-item" href="/validators" onclick="navigate(event,'validators')"><span class="nav-pip"></span>Validators</a>
+    <div class="nav-sec">Protocol</div>
+    <a class="nav-item" href="/parameters" onclick="navigate(event,'parameters')"><span class="nav-pip"></span>Parameters</a>
+    <a class="nav-item" href="/verify" onclick="navigate(event,'verify')"><span class="nav-pip"></span>ECDSA-VRF Verify</a>
+    <a class="nav-item" href="/rewards" onclick="navigate(event,'rewards')"><span class="nav-pip"></span>Reward Calc</a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="chain-row"><div class="chain-dot"></div>Sepolia · <span id="foot-block">…</span></div>
+    <div style="margin-top:5px;font-size:10px;color:var(--txt3);font-family:var(--mono)" id="foot-latency">Syncing…</div>
+  </div>
+</aside>
+
+<main class="main">
+<div class="sidebar-overlay" onclick="toggleNav()"></div>
+<div class="topbar">
+  <div style="display:flex;align-items:center;gap:4px;">
+    <button class="hamburger" onclick="toggleNav()" aria-label="Menu"><span></span><span></span><span></span></button>
+    <div class="topbar-title" id="page-title">// dashboard</div>
+  </div>
+  <div class="topbar-right">
+    <div class="search-wrap"><input class="search-box" placeholder="epoch · agent · hash…"></div>
+    <span class="badge bb">Sepolia</span>
+    <span class="badge bg">EASA</span>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="view active" id="view-dashboard">
+  <div class="stats-grid">
+    <div class="stat-card sg"><div class="stat-lbl">Total Epochs</div><div class="stat-val" id="stat-epochs">—</div><div class="stat-sub" id="stat-epochs-sub"></div></div>
+    <div class="stat-card"><div class="stat-lbl">Total Reports</div><div class="stat-val" id="stat-reports">—</div><div class="stat-sub" id="stat-reports-sub"></div></div>
+    <div class="stat-card sgn"><div class="stat-lbl">RMAX outcomes</div><div class="stat-val" id="stat-rmax">—</div><div class="stat-sub">lottery wins · p=1% expected</div></div>
+    <div class="stat-card sr"><div class="stat-lbl">Active Challenges</div><div class="stat-val" id="stat-challenges">—</div><div class="stat-sub">within 7d window</div></div>
+  </div>
+  <div class="g2">
+    <div class="panel">
+      <div class="panel-hd">
+        <div class="panel-title"><span class="ptdot"></span>Recent epochs</div>
+        <div class="panel-act" onclick="navigate(event,'epochs')">View all</div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>Epoch</th><th>Phase</th><th>Reports</th><th>s1</th><th>Algo-3</th></tr></thead>
+        <tbody id="dash-epochs-body"><tr><td colspan="5" style="color:var(--txt3);text-align:center">Loading…</td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>Chain status</div><span class="badge bb" id="chain-status-badge">Checking…</span></div>
+      <div style="padding:18px;font-family:var(--mono);font-size:11px;display:flex;flex-direction:column;gap:12px;">
+        <div><div class="stat-lbl">Block number</div><div style="font-size:18px;color:var(--gold)" id="chain-block">—</div></div>
+        <div><div class="stat-lbl">Current epoch</div><div style="font-size:18px;color:var(--blue)" id="chain-epoch">—</div></div>
+        <div><div class="stat-lbl">Phase</div><div id="chain-phase">—</div></div>
+        <div><div class="stat-lbl">Epoch length</div><div style="color:var(--txt2)" id="chain-epoch-length">—</div></div>
+        <div><div class="stat-lbl">RPC latency</div><div style="color:var(--green)" id="chain-latency">—</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>Top agents</div><div class="panel-act" onclick="navigate(event,'agents')">View all</div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Agent</th><th>RMAX wins</th><th>Reports</th><th>Hit rate</th><th>Earned (ETH)</th><th>Status</th></tr></thead>
+      <tbody id="dash-agents-body"><tr><td colspan="6" style="color:var(--txt3);text-align:center">Loading…</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- EPOCHS LIST -->
+<div class="view" id="view-epochs">
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>All epochs</div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Epoch</th><th>Phase</th><th>Reports</th><th>s1</th><th>s2</th><th>Algo-3</th><th>V reward</th><th>P1 reward</th></tr></thead>
+      <tbody id="epochs-body"><tr><td colspan="8" style="color:var(--txt3);text-align:center">Loading…</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="view" id="view-reports">
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>All reports</div><span style="font-family:var(--mono);font-size:10px;color:var(--txt3)" id="reports-count"></span></div>
+    <div class="tw"><table>
+      <thead><tr><th>Epoch</th><th>Agent</th><th>Report hash</th><th>Score</th><th>Reward</th></tr></thead>
+      <tbody id="reports-body"><tr><td colspan="5" style="color:var(--txt3);text-align:center">Loading…</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- AGENTS -->
+<div class="view" id="view-agents">
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>All agents</div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Address</th><th>RMAX wins</th><th>Reports</th><th>Hit rate</th><th>Earned (ETH)</th><th>Status</th></tr></thead>
+      <tbody id="agents-body"><tr><td colspan="6" style="color:var(--txt3);text-align:center">Loading…</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- VALIDATORS -->
+<div class="view" id="view-validators">
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>Registered validators</div></div>
+    <div class="tw"><table>
+      <thead><tr><th>Address</th><th>Epochs served</th><th>Punishments</th><th>Status</th></tr></thead>
+      <tbody id="validators-body"><tr><td colspan="4" style="color:var(--txt3);text-align:center">Loading…</td></tr></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- PARAMETERS -->
+<div class="view" id="view-parameters">
+  <div class="panel">
+    <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>Protocol parameters — derived from Properties 1 &amp; 2</div><span class="badge bg">Locked · Sepolia</span></div>
+    <div style="padding:14px 18px 0;font-family:var(--mono);font-size:10px;color:var(--txt2);line-height:1.8;border-bottom:1px solid var(--b);padding-bottom:14px;">
+      Skipping Resistance (Property 2): RAllPub(Nmax) &lt; RMIN &nbsp;·&nbsp;
+      Reward Monotonicity (Property 1): holds for N ≤ 1/p = 100 ✓
+    </div>
+    <div class="param-grid" id="params-grid"><div style="grid-column:1/-1;color:var(--txt3);font-family:var(--mono);font-size:11px">Loading…</div></div>
+  </div>
+</div>
+
+<!-- ECDSA-VRF VERIFY -->
+<div class="view" id="view-verify">
+  <div class="g2">
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>ECDSA-VRF — commitment check</div></div>
+      <div style="padding:14px 18px 0;font-family:var(--mono);font-size:10px;color:var(--txt2);line-height:1.8;">
+        Step 1 — commitment: <span class="ic">keccak256(Sk)</span> matches pre-committed hash stored on-chain.<br>
+        Step 2 — signature: <span class="ic">ecrecover(ethHash(Qk ‖ Sk), sig) == validatorAddr</span><br>
+        Qk is always <span class="ic">block.prevrandao</span> inside <span class="ic">submitBlock()</span> — not a parameter.
+      </div>
+      <div class="vform">
+        <div class="form-row"><div class="form-lbl">Sk (revealed at submitBlock)</div><input class="finput" id="v-sk" placeholder="0x…"></div>
+        <div class="form-row"><div class="form-lbl">Stored commitment keccak256(Sk)</div><input class="finput" id="v-commit" placeholder="0x…"></div>
+        <div style="display:flex;gap:8px;margin-top:6px;"><button class="btn btn-gold" onclick="runVerify()">Verify commitment</button><button class="btn btn-ghost" onclick="document.getElementById('verify-result').style.display='none'">Clear</button></div>
+        <div id="verify-result" class="vresult" style="display:none;"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>Polarized score — check report outcome</div></div>
+      <div class="vform">
+        <div class="form-row"><div class="form-lbl">Revealed Sk</div><input class="finput" id="s-sk" placeholder="0x…"></div>
+        <div class="form-row"><div class="form-lbl">Report hash</div><input class="finput" id="s-hash" placeholder="0x…"></div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-gold" onclick="checkScore()">Compute score</button></div>
+        <div id="score-result" class="vresult" style="display:none;margin-top:14px;"></div>
+        <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--b);">
+          <div class="form-lbl" style="margin-bottom:8px;">Score function — §5.5 polarized RV</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--txt2);line-height:1.8;background:var(--sf2);padding:12px;border-radius:5px;border:1px solid var(--b);">
+            h = uint256(keccak256(abi.encodePacked(Sk, reportHash)))<br>
+            <span style="color:var(--gold)">h ≤ RMAX_THRESHOLD</span> → <span style="color:var(--gold)">RMAX = 0.0300 ETH</span><br>
+            <span style="color:var(--txt3)">h > RMAX_THRESHOLD</span> → <span style="color:var(--txt2)">RMIN = 0.0100 ETH</span><br>
+            RMAX_THRESHOLD = type(uint256).max / 100
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REWARD CALC -->
+<div class="view" id="view-rewards">
+  <div class="g2">
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>Polarized reward calculator</div></div>
+      <div class="vform">
+        <div class="form-row"><div class="form-lbl">s1 outcome</div>
+          <select class="finput" id="rc-s1" onchange="calcReward()">
+            <option value="rmax">RMAX — 0.03 ETH</option><option value="rmin">RMIN — 0.01 ETH</option>
+          </select></div>
+        <div class="form-row"><div class="form-lbl">s2 outcome</div>
+          <select class="finput" id="rc-s2" onchange="calcReward()">
+            <option value="rmax">RMAX — 0.03 ETH</option><option value="rmin" selected>RMIN — 0.01 ETH</option><option value="none">No second report</option>
+          </select></div>
+        <div class="form-row"><div class="form-lbl">Reports this epoch (N)</div><input class="finput" id="rc-n" type="number" value="68" min="1" max="100" oninput="calcReward()"></div>
+        <div class="form-row"><div class="form-lbl">RMIN (ETH)</div><input class="finput" id="rc-rmin" type="number" value="0.01" step="0.001" oninput="calcReward()"></div>
+        <div class="form-row"><div class="form-lbl">RMAX (ETH)</div><input class="finput" id="rc-rmax" type="number" value="0.03" step="0.001" oninput="calcReward()"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="ptdot"></span>Result</div></div>
+      <div class="rc-out">
+        <div class="rc-row"><div class="rc-lbl">Algorithm-3 case</div><div class="rc-val" id="rc-case" style="font-size:18px;color:var(--blue)">—</div></div>
+        <div class="rc-row"><div class="rc-lbl">Publisher (rank 1) earns</div><div class="rc-val rc-gold" id="rc-p1">—</div><div class="rc-sub" id="rc-p1-sub"></div></div>
+        <div class="rc-row"><div class="rc-lbl">Validator earns</div><div class="rc-val rc-blue" id="rc-v">—</div><div class="rc-sub" id="rc-v-sub"></div><div class="rc-warn" id="rc-v-warn" style="display:none"></div></div>
+        <div style="padding-top:14px;border-top:1px solid var(--b);font-family:var(--mono);font-size:9px;color:var(--txt3);" id="rc-skip"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+<script>
+// ── Navigation ────────────────────────────────────────────────────────────────
+const titles={dashboard:'// dashboard',epochs:'// epochs',reports:'// reports',agents:'// agents',validators:'// validators',parameters:'// parameters',verify:'// ECDSA-VRF verify',rewards:'// reward calculator'};
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const v=document.getElementById('view-'+id);
+  if(v)v.classList.add('active');
+  const link=document.querySelector('.nav-item[href="/'+id+'"]');
+  if(link)link.classList.add('active');
+  document.getElementById('page-title').textContent=titles[id]||'// '+id;
+  if(id==='epochs')loadEpochs();
+  if(id==='reports')loadReports();
+  if(id==='agents')loadAgents();
+  if(id==='validators')loadValidators();
+  if(id==='parameters')loadParameters();
+}
+function toggleNav(){document.body.classList.toggle('nav-open');}
+function navigate(e,id){
+  e.preventDefault();
+  history.pushState({id},'','/'+id);
+  show(id);
+  document.body.classList.remove('nav-open');
+}
+window.addEventListener('popstate',e=>show(e.state&&e.state.id||'dashboard'));
+
+// ── API helpers ───────────────────────────────────────────────────────────────
+const API = '';  // same origin
+async function api(path) {
+  const r = await fetch(API + '/api' + path);
+  if (!r.ok) throw new Error(r.statusText);
+  return r.json();
+}
+
+function shortAddr(a) {
+  if (!a || a.length < 10) return a || '—';
+  return a.slice(0,6)+'…'+a.slice(-4);
+}
+function phaseHtml(p) {
+  const m = {COMMIT:'ph-commit',SK:'ph-sk',BLOCK:'ph-block',CHALLENGE:'ph-challenge',CLOSED:'ph-closed'};
+  return `<span class="phase ${m[p]||'ph-closed'}">${p||'—'}</span>`;
+}
+function scoreHtml(s) {
+  if (!s) return '<span class="r0">—</span>';
+  if (s==='RMAX') return '<span class="rmax">RMAX</span>';
+  return '<span class="rmin">RMIN</span>';
+}
+function algoCase(e) {
+  const c = e.algoCase;
+  if (!c) return '<span style="color:var(--txt3)">—</span>';
+  const cls={1:'bgn',2:'bb',3:'br',4:'br',5:'br'};
+  return `<span class="badge ${cls[c]||'bb'}">case ${c}</span>`;
+}
+
+// ── Dashboard ─────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const [stats, chain, epochs, agents] = await Promise.all([
+      api('/stats'), api('/chain/status'), api('/epochs?limit=5'), api('/agents?limit=5')
+    ]);
+
+    // Stats cards
+    document.getElementById('stat-epochs').textContent = stats.totalEpochs ?? '—';
+    document.getElementById('stat-reports').textContent = (stats.totalReports ?? '—').toLocaleString?.() ?? stats.totalReports;
+    document.getElementById('stat-rmax').textContent = stats.rmaxOutcomes ?? '—';
+    document.getElementById('stat-challenges').textContent = stats.activeChallenges ?? '—';
+
+    // Chain status
+    document.getElementById('chain-block').textContent = '#' + (chain.blockNumber ?? '—');
+    document.getElementById('chain-epoch').textContent = chain.currentEpochId != null ? '#' + chain.currentEpochId : '—';
+    document.getElementById('chain-phase').innerHTML = phaseHtml(chain.currentPhase);
+    document.getElementById('chain-epoch-length').textContent = chain.epochLength != null ? chain.epochLength + ' blocks' : '—';
+    document.getElementById('chain-latency').textContent = (chain.syncLatencyMs ?? '—') + ' ms';
+    document.getElementById('chain-status-badge').textContent = 'Live';
+    document.getElementById('chain-status-badge').className = 'badge bgn';
+    document.getElementById('foot-block').textContent = '#' + (chain.blockNumber ?? '—');
+    document.getElementById('foot-latency').textContent = 'Synced · ' + (chain.syncLatencyMs ?? '?') + 'ms';
+
+    // Recent epochs table
+    const eb = document.getElementById('dash-epochs-body');
+    if (!epochs || !epochs.length) { eb.innerHTML='<tr><td colspan="5" style="color:var(--txt3);text-align:center">No epochs yet</td></tr>'; }
+    else eb.innerHTML = epochs.map(e=>`
+      <tr>
+        <td style="color:var(--gold)">#${e.id}</td>
+        <td>${phaseHtml(e.phase)}</td>
+        <td>${e.reportCount??'—'}</td>
+        <td>${scoreHtml(e.rank1Score)}</td>
+        <td>${algoCase(e)}</td>
+      </tr>`).join('');
+
+    // Top agents
+    const ab = document.getElementById('dash-agents-body');
+    if (!agents || !agents.length) { ab.innerHTML='<tr><td colspan="6" style="color:var(--txt3);text-align:center">No agents yet</td></tr>'; }
+    else ab.innerHTML = agents.map(a=>`
+      <tr>
+        <td class="addr">${shortAddr(a.address)}</td>
+        <td style="color:var(--gold)">${a.rmaxWins??0}</td>
+        <td>${a.reports??0}</td>
+        <td style="color:var(--txt2)">${a.hitRate!=null?(a.hitRate*100).toFixed(2)+'%':'—'}</td>
+        <td class="reth">${a.totalEarned??'—'}</td>
+        <td><span class="badge ${a.status==='active'?'bgn':a.status==='challenged'?'br':'bb'}">${a.status||'—'}</span></td>
+      </tr>`).join('');
+  } catch(e) {
+    console.error('dashboard load error', e);
+    document.getElementById('chain-status-badge').textContent = 'Offline';
+    document.getElementById('chain-status-badge').className = 'badge br';
+  }
+}
+
+// ── Epochs ────────────────────────────────────────────────────────────────────
+async function loadEpochs() {
+  const b = document.getElementById('epochs-body');
+  try {
+    const epochs = await api('/epochs?limit=50');
+    if (!epochs || !epochs.length) { b.innerHTML='<tr><td colspan="8" style="color:var(--txt3);text-align:center">No epochs yet</td></tr>'; return; }
+    b.innerHTML = epochs.map(e=>`
+      <tr>
+        <td style="color:var(--gold)">#${e.id}</td>
+        <td>${phaseHtml(e.phase)}</td>
+        <td>${e.reportCount??'—'}</td>
+        <td>${scoreHtml(e.rank1Score)}</td>
+        <td>${scoreHtml(e.rank2Score)}</td>
+        <td>${algoCase(e)}</td>
+        <td class="reth">${e.validatorReward??'—'}</td>
+        <td class="reth">${e.rank1Reward??'—'}</td>
+      </tr>`).join('');
+  } catch(e) { b.innerHTML='<tr><td colspan="8" style="color:var(--red);text-align:center">Error loading epochs</td></tr>'; }
+}
+
+// ── Reports ───────────────────────────────────────────────────────────────────
+async function loadReports() {
+  const b = document.getElementById('reports-body');
+  try {
+    const reports = await api('/reports?limit=50');
+    if (!reports || !reports.length) { b.innerHTML='<tr><td colspan="5" style="color:var(--txt3);text-align:center">No reports yet</td></tr>'; return; }
+    document.getElementById('reports-count').textContent = reports.length + ' shown';
+    b.innerHTML = reports.map(r=>`
+      <tr>
+        <td style="color:var(--gold)">#${r.epochId??r.epoch_id??'—'}</td>
+        <td class="addr">${shortAddr(r.agent)}</td>
+        <td style="font-family:var(--mono);font-size:10px;color:var(--txt2)">${r.reportHash?(r.reportHash.slice(0,10)+'…'):'—'}</td>
+        <td>${scoreHtml(r.score)}</td>
+        <td class="reth">${r.reward??'—'}</td>
+      </tr>`).join('');
+  } catch(e) { b.innerHTML='<tr><td colspan="5" style="color:var(--red);text-align:center">Error loading reports</td></tr>'; }
+}
+
+// ── Agents ────────────────────────────────────────────────────────────────────
+async function loadAgents() {
+  const b = document.getElementById('agents-body');
+  try {
+    const agents = await api('/agents?limit=50');
+    if (!agents || !agents.length) { b.innerHTML='<tr><td colspan="6" style="color:var(--txt3);text-align:center">No agents yet</td></tr>'; return; }
+    b.innerHTML = agents.map(a=>`
+      <tr>
+        <td class="addr">${shortAddr(a.address)}</td>
+        <td style="color:var(--gold)">${a.rmaxWins??0}</td>
+        <td>${a.reports??0}</td>
+        <td>${a.hitRate!=null?(a.hitRate*100).toFixed(2)+'%':'—'}</td>
+        <td class="reth">${a.totalEarned??'—'}</td>
+        <td><span class="badge ${a.status==='active'?'bgn':a.status==='challenged'?'br':'bb'}">${a.status||'—'}</span></td>
+      </tr>`).join('');
+  } catch(e) { b.innerHTML='<tr><td colspan="6" style="color:var(--red);text-align:center">Error loading agents</td></tr>'; }
+}
+
+// ── Validators ────────────────────────────────────────────────────────────────
+async function loadValidators() {
+  const b = document.getElementById('validators-body');
+  try {
+    const vals = await api('/validators');
+    if (!vals || !vals.length) { b.innerHTML='<tr><td colspan="4" style="color:var(--txt3);text-align:center">No validators yet</td></tr>'; return; }
+    b.innerHTML = vals.map(v=>`
+      <tr>
+        <td class="addr">${shortAddr(v.address)}</td>
+        <td style="color:var(--green)">${v.epochsServed??0}</td>
+        <td style="color:${(v.punishments??0)>0?'var(--red)':'var(--green)'}">${v.punishments??0}</td>
+        <td><span class="badge ${v.status==='active'?'bgn':'br'}">${v.status||'—'}</span></td>
+      </tr>`).join('');
+  } catch(e) { b.innerHTML='<tr><td colspan="4" style="color:var(--red);text-align:center">Error loading validators</td></tr>'; }
+}
+
+// ── Parameters ────────────────────────────────────────────────────────────────
+async function loadParameters() {
+  const g = document.getElementById('params-grid');
+  try {
+    const p = await api('/parameters');
+    const cards = [
+      {name:'RMIN', val:p.RMIN+' ETH', why:'Minimum RV output. Validator\'s guaranteed honest reward (Case 2). Floor for skipping resistance bound.', proof:'Constraint: RMIN > RAllPub(Nmax) ✓'},
+      {name:'RMAX', val:p.RMAX+' ETH', why:'Maximum RV output — the polarized lottery prize. Ratio RMAX/RMIN safely below e+1 ≈ 3.718.', proof:'Constraint: RMAX/RMIN < 1+e ≈ 3.718 ✓'},
+      {name:'RMAX_THRESHOLD', val:'MAX_UINT / 100', why:'Threshold for polarized score. Hash ≤ threshold → RMAX. p=1/Nmax=1%.', proof:'Monotonicity: holds for N ≤ 1/p = 100 ✓'},
+      {name:'NMAX', val:String(p.NMAX), why:'Maximum reports per epoch. Bounds Property 1 domain.', proof:'Polarized monotonicity domain: [1, 1/p] = [1, 100] ✓'},
+      {name:'DEPOSIT', val:p.DEPOSIT+' ETH', why:'Per-agent entry deposit = RMAX. One deposit funds one maximum validator reward.', proof:'Pool = n×DEPOSIT. Max payout = RMAX = DEPOSIT ✓'},
+      {name:'TPUB', val:String(p.TPUB)+' blocks', why:'Blocks before epoch end for futureBlock selection.', proof:'Validator must commit Sk before TPUB to guarantee futureBlock availability.'},
+      {name:'RANDAO_LOOKAHEAD', val:String(p.RANDAO_LOOKAHEAD)+' blocks', why:'How far past epoch end the futureBlock is selected. Uses post-Merge prevRandao.', proof:'Long enough to prevent validator from knowing prevRandao at commit time.'},
+      {name:'CHALLENGE_DURATION', val:p.CHALLENGE_DURATION, why:'Window for fraud proof submission after submitBlock. Challenger earns 50% of slashed reward.', proof:'Standard settlement window. Challenger bounty = 50%.'},
+    ];
+    g.innerHTML = cards.map(c=>`
+      <div class="param-card">
+        <div class="param-name">${c.name}</div>
+        <div class="param-val">${c.val}</div>
+        <div class="param-why">${c.why}</div>
+        <div class="param-proof">${c.proof}</div>
+      </div>`).join('');
+  } catch(e) { g.innerHTML='<div style="color:var(--red);font-family:var(--mono);font-size:11px">Error loading parameters</div>'; }
+}
+
+// ── VRF verify (calls /api/verify/vrf) ───────────────────────────────────────
+async function runVerify() {
+  const r = document.getElementById('verify-result');
+  const sk = document.getElementById('v-sk').value.trim();
+  const commit = document.getElementById('v-commit').value.trim();
+  if (!sk || !commit) { r.style.display='block'; r.className='vresult vinvalid'; r.innerHTML='Sk and commitment required.'; return; }
+  try {
+    r.style.display='block'; r.className='vresult'; r.innerHTML='Verifying…';
+    const res = await api('/verify/vrf?Sk='+encodeURIComponent(sk)+'&commitment='+encodeURIComponent(commit));
+    const ok = res.valid;
+    r.className = 'vresult ' + (ok?'vvalid':'vinvalid');
+    r.innerHTML = (res.steps||[]).map(s=>`
+      <div class="vstep ${s.ok?'vstep-ok':''}">
+        <span class="vstep-label">${s.label}</span>
+        <span>${s.detail} ${s.ok?'✓':'✗'}</span>
+      </div>`).join('') +
+      `<div style="margin-top:8px;font-size:11px;">${ok?'✓ VALID — commitment verified.':'✗ INVALID — keccak256(Sk) does not match stored commitment.'}</div>`;
+  } catch(e) { r.className='vresult vinvalid'; r.innerHTML='Error: '+e.message; }
+}
+
+// ── Score verify (calls /api/verify/score) ───────────────────────────────────
+async function checkScore() {
+  const r = document.getElementById('score-result');
+  const sk = document.getElementById('s-sk').value.trim();
+  const hash = document.getElementById('s-hash').value.trim();
+  if (!sk || !hash) { r.style.display='block'; r.className='vresult vinvalid'; r.innerHTML='Sk and reportHash required.'; return; }
+  try {
+    r.style.display='block'; r.className='vresult'; r.innerHTML='Computing…';
+    const res = await api('/verify/score?Sk='+encodeURIComponent(sk)+'&reportHash='+encodeURIComponent(hash));
+    const isRmax = res.score==='RMAX';
+    r.style.cssText='margin-top:14px;padding:14px;border-radius:6px;background:'+(isRmax?'var(--gold-g)':'var(--sf2)')+';border:1px solid '+(isRmax?'var(--gold-d)':'var(--b2)')+';';
+    r.innerHTML=`<strong style="color:${isRmax?'var(--gold)':'var(--txt2)'}">${isRmax?'■ RMAX = 0.0300 ETH':'□ RMIN = 0.0100 ETH'}</strong><br><span style="font-size:10px;color:var(--txt3)">${res.detail}</span>`;
+  } catch(e) { r.className='vresult vinvalid'; r.innerHTML='Error: '+e.message; }
+}
+
+// ── Reward calculator (client-side) ──────────────────────────────────────────
+function calcReward(){
+  const s1s=document.getElementById('rc-s1').value;
+  const s2s=document.getElementById('rc-s2').value;
+  const rmin=parseFloat(document.getElementById('rc-rmin').value)||0.01;
+  const rmax=parseFloat(document.getElementById('rc-rmax').value)||0.03;
+  const n=parseInt(document.getElementById('rc-n').value)||1;
+  const s1=s1s==='rmax'?rmax:rmin;
+  const s2=s2s==='rmax'?rmax:s2s==='rmin'?rmin:null;
+  let cn,p1,v,p1s,vs,vw='';
+  if(s2===null){cn='Case 2 — succinct';p1=s1-rmin;v=rmin;p1s=`s1−RMIN = ${s1.toFixed(4)}−${rmin.toFixed(4)}`;vs=`RMIN = ${rmin.toFixed(4)} ETH`;}
+  else if(s1>=s2&&s2>rmin){cn='Case 1 — standard';p1=s1-s2;v=s2;p1s=`s1−s2 = ${s1.toFixed(4)}−${s2.toFixed(4)}`;vs=`s2 = ${s2.toFixed(4)} ETH`;}
+  else if(s1<s2){cn='Case 4 — wrong order';p1=s1-rmin;v=0;p1s=`s1−RMIN = ${s1.toFixed(4)}−${rmin.toFixed(4)}`;vs='deviation · zero';vw='Case 4: wrong order. Validator earns zero.';}
+  else{cn='Case 5 — s2=RMIN';p1=s1-rmin;v=0;p1s=`s1−RMIN = ${s1.toFixed(4)}−${rmin.toFixed(4)}`;vs='s2=RMIN deviation · zero';vw='Case 5: s2 at minimum. Validator earns zero per Algorithm 3.';}
+  document.getElementById('rc-case').textContent=cn;
+  document.getElementById('rc-p1').textContent=p1.toFixed(4)+' ETH';
+  document.getElementById('rc-p1-sub').textContent=p1s;
+  const ve=document.getElementById('rc-v');ve.textContent=v.toFixed(4)+' ETH';ve.style.color=v===0?'var(--red)':'var(--blue)';
+  document.getElementById('rc-v-sub').textContent=vs;
+  const w=document.getElementById('rc-v-warn');w.textContent=vw;w.style.display=vw?'block':'none';
+  const ra=n*(1/n)*Math.pow((n-1)/n,n-1)*(rmax-rmin);
+  const ok=ra<rmin;
+  document.getElementById('rc-skip').innerHTML=`Skipping resistance: RAllPub(${n})≈${ra.toFixed(4)} ETH ${ok?'<':'>'} RMIN=${rmin.toFixed(4)} ${ok?'<span style="color:var(--green)">✓</span>':'<span style="color:var(--red)">✗ VIOLATION</span>'}`;
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+calcReward();
+const _initView=(()=>{const id=location.pathname.replace('/','').split('/')[0]||'dashboard';const valid=['dashboard','epochs','reports','agents','validators','parameters','verify','rewards'];return valid.includes(id)?id:'dashboard';})();
+show(_initView);
+if(_initView==='dashboard')loadDashboard();
+// Refresh chain status every 12s (one Sepolia slot)
+setInterval(async()=>{
+  try {
+    const chain = await api('/chain/status');
+    document.getElementById('foot-block').textContent = '#'+(chain.blockNumber??'—');
+    document.getElementById('foot-latency').textContent = 'Synced · '+(chain.syncLatencyMs??'?')+'ms';
+    document.getElementById('chain-block').textContent = '#'+(chain.blockNumber??'—');
+    document.getElementById('chain-epoch').textContent = chain.currentEpochId!=null?'#'+chain.currentEpochId:'—';
+    document.getElementById('chain-phase').innerHTML = phaseHtml(chain.currentPhase);
+    document.getElementById('chain-epoch-length').textContent = chain.epochLength!=null?chain.epochLength+' blocks':'—';
+    document.getElementById('chain-latency').textContent = (chain.syncLatencyMs??'—')+' ms';
+  } catch(_){}
+}, 12000);
+</script>
+</body>
+</html>

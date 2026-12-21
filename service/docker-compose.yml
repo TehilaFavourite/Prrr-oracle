@@ -1,0 +1,30 @@
+version: "3.9"
+services:
+  explorer:
+    build:
+      context: .
+      dockerfile: services/explorer/Dockerfile
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./services/explorer/data:/app/data
+      - ./services/explorer/config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: .
+      dockerfile: services/agent/Dockerfile
+    volumes:
+      - ./services/agent/data:/app/data
+      - ./services/agent/config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
+
+  validator:
+    build:
+      context: .
+      dockerfile: services/validator/Dockerfile
+    volumes:
+      - ./services/validator/data:/app/data
+      - ./services/validator/config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
